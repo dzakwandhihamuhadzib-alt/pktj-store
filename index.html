@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OFFICIAL PKTJ STORE</title>
+    <style>
+        :root { --primary: #1d3557; --accent: #ffbe0b; --danger: #e63946; --light: #f4f7f6; --success: #2ecc71; }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, sans-serif; }
+        body { background: var(--light); padding-bottom: 80px; }
+        
+        /* Navbar */
+        nav { background: var(--primary); padding: 15px 5%; display: flex; justify-content: space-between; align-items: center; color: white; border-bottom: 4px solid var(--accent); position: sticky; top: 0; z-index: 1000; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+        .logo-nav { height: 50px; cursor: pointer; }
+        .nav-links span { margin-left: 20px; cursor: pointer; font-weight: bold; color: var(--accent); font-size: 13px; text-transform: uppercase; }
+
+        .container { max-width: 1000px; margin: 25px auto; padding: 0 20px; }
+        .page { display: none; animation: fadeIn 0.4s ease; }
+        .page.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Katalog */
+        .merch-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 20px; }
+        .card { background: white; border-radius: 20px; overflow: hidden; box-shadow: 0 5px 15px rgba(0,0,0,0.05); text-align: center; border: 1px solid #eee; transition: 0.3s; }
+        .card img { width: 100%; height: 220px; object-fit: cover; background: #eee; }
+        .price { color: var(--danger); font-weight: 800; font-size: 18px; margin: 10px 0; }
+        .btn-action { background: var(--danger); color: white; border: none; padding: 12px; border-radius: 12px; width: 90%; font-weight: bold; cursor: pointer; margin-bottom: 15px; transition: 0.3s; }
+
+        /* Detail Produk */
+        .detail-card { display: grid; grid-template-columns: 1fr 1fr; gap: 35px; background: white; padding: 40px; border-radius: 25px; box-shadow: 0 10px 30px rgba(0,0,0,0.05); }
+        .qty-ctrl { display: flex; align-items: center; gap: 15px; margin: 20px 0; background: #f0f0f0; width: fit-content; padding: 10px 20px; border-radius: 15px; }
+        .btn-q { background: var(--primary); color: white; border: none; width: 35px; height: 35px; border-radius: 10px; cursor: pointer; font-weight: bold; }
+
+        /* Checkout & Form UI */
+        .form-box { background: white; padding: 40px; border-radius: 30px; border: 1px solid #eee; box-shadow: 0 20px 40px rgba(0,0,0,0.05); }
+        .order-summary-box { background: #f8f9fa; padding: 20px; border-radius: 20px; border-left: 6px solid var(--accent); margin-bottom: 30px; }
+        .input-luxury { width: 100%; padding: 15px; border-radius: 15px; border: 2px solid #f0f0f0; outline: none; margin-bottom: 18px; transition: 0.3s; background: #fafafa; font-size: 14px; }
+        .input-luxury:focus { border-color: var(--primary); background: white; }
+        label { font-size: 11px; font-weight: 800; color: var(--primary); text-transform: uppercase; margin-bottom: 5px; display: block; }
+
+        /* Review UI */
+        .star-box { font-size: 45px; color: #ddd; cursor: pointer; margin-bottom: 25px; }
+        .star-box .active { color: var(--accent); }
+        .cam-box { width: 120px; height: 120px; border: 3px dashed var(--primary); border-radius: 25px; margin: 0 auto 25px; display: flex; align-items: center; justify-content: center; cursor: pointer; background: #f9f9f9; position: relative; overflow: hidden; }
+        .cam-box img { width: 100%; height: 100%; object-fit: cover; display: none; }
+        .textarea-luxury { width: 100%; padding: 20px; border-radius: 20px; border: 2px solid #f0f0f0; outline: none; transition: 0.3s; background: #fafafa; min-height: 120px; resize: none; }
+
+        /* Comments Display */
+        .comment-section { margin-top: 30px; padding-top: 20px; border-top: 2px solid #f0f0f0; text-align: left; }
+        .comment-item { background: #fff; padding: 15px; border-radius: 15px; margin-bottom: 12px; border: 1px solid #f0f0f0; box-shadow: 0 4px 6px rgba(0,0,0,0.02); }
+        .rev-img-small { width: 100px; height: 100px; border-radius: 12px; margin-top: 10px; object-fit: cover; }
+
+        /* Chat Widget */
+        .chat-btn { position: fixed; bottom: 20px; right: 20px; background: var(--primary); color: white; width: 65px; height: 65px; border-radius: 50%; display: flex; justify-content: center; align-items: center; cursor: pointer; z-index: 2000; border: 4px solid var(--accent); }
+        .chat-win { position: fixed; bottom: 100px; right: 20px; width: 300px; height: 400px; background: white; border-radius: 20px; display: none; flex-direction: column; box-shadow: 0 10px 30px rgba(0,0,0,0.3); border: 2px solid var(--primary); overflow: hidden; z-index: 2000; }
+        .cB { flex: 1; padding: 15px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; font-size: 13px; }
+        .m-u { align-self: flex-end; background: var(--primary); color: white; padding: 10px; border-radius: 12px 12px 0 12px; }
+        .m-a { align-self: flex-start; background: #eee; padding: 10px; border-radius: 12px 12px 12px 0; }
+    </style>
+</head>
+<body>
+
+<nav>
+    <img src="Logo_Politeknik_Keselamatan_Transportasi_Jalan.png" class="logo-nav" onclick="location.reload()">
+    <div class="nav-links">
+        <span onclick="goTo('pageKatalog')">Store</span>
+        <span onclick="goTo('pageHistory')">History</span>
+    </div>
+</nav>
+
+<div class="container">
+    <div id="pageKatalog" class="page active">
+        <h2 style="margin-bottom:30px; color:var(--primary); text-align: center; font-weight: 800;">Official Katalog PKTJ Store</h2>
+        <div class="merch-grid" id="grid"></div>
+    </div>
+
+    <div id="pageDetail" class="page">
+        <button onclick="goTo('pageKatalog')" style="margin-bottom:20px; cursor:pointer; font-weight:bold; border:none; background:none; color:var(--primary);">← KEMBALI</button>
+        <div id="detailContent" class="detail-card"></div>
+        <div id="commentContainer" class="comment-section"></div>
+    </div>
+
+    <div id="pageOrder" class="page">
+        <div class="form-box">
+            <h2 style="color:var(--primary); margin-bottom:20px;">📦 Detail Pemesanan</h2>
+            <div id="summary" class="order-summary-box"></div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                <div><label>Nama Penerima</label><input type="text" id="oNama" class="input-luxury" placeholder="Nama Anda"></div>
+                <div><label>WhatsApp</label><input type="tel" id="oHP" class="input-luxury" placeholder="08xxxxxxxx"></div>
+            </div>
+            <label>Alamat Lengkap</label><textarea id="oAlamat" class="input-luxury" style="height:100px; resize:none;" placeholder="Alamat Pengiriman"></textarea>
+            <label>Metode Pembayaran</label>
+            <select id="oPay" class="input-luxury" onchange="updatePay()">
+                <option value="">-- Pilih Pembayaran --</option>
+                <option value="qris">QRIS PKTJ Official</option>
+                <option value="bank">Transfer Bank BNI</option>
+                <option value="dana">Dana / Ovo / Gopay</option>
+            </select>
+            <div id="payBox" style="margin:20px 0; display:none; text-align:center; padding:20px; background:#fffbe6; border-radius:20px; border:1px solid #ffe58f;"></div>
+            <button class="btn-action" style="width:100%; padding:18px; background:var(--primary);" onclick="confirmOrder()">KONFIRMASI PESANAN</button>
+        </div>
+    </div>
+
+    <div id="pageHistory" class="page">
+        <h2 style="margin-bottom:25px; font-weight: 800; color: var(--primary);">Status Pesanan Saya</h2>
+        <div id="hList"></div>
+    </div>
+
+    <div id="pageReview" class="page">
+        <div style="background:white; padding:45px; border-radius:35px; text-align:center; box-shadow: 0 20px 50px rgba(0,0,0,0.1);">
+            <h2 id="revName" style="color:var(--primary); font-weight: 800;">Ulasan Produk</h2>
+            <div class="star-box" id="starBox">
+                <span onclick="setS(1)">★</span><span onclick="setS(2)">★</span><span onclick="setS(3)">★</span><span onclick="setS(4)">★</span><span onclick="setS(5)">★</span>
+            </div>
+            <div class="cam-box" onclick="document.getElementById('revF').click()">
+                <div id="camIcon" style="font-size:40px; color:var(--primary);">📷</div>
+                <img id="revImg" style="display:none;">
+            </div>
+            <input type="file" id="revF" style="display:none;" onchange="prevR(this)">
+            <textarea id="revT" class="textarea-luxury" placeholder="Ceritakan pengalamanmu..."></textarea>
+            <button class="btn-action" style="margin-top:30px; width:100%; padding:20px; background:var(--primary);" onclick="sendRev()">KIRIM ULASAN</button>
+        </div>
+    </div>
+</div>
+
+<div class="chat-btn" onclick="toggleC()">💬</div>
+<div class="chat-win" id="cWin">
+    <div style="background:var(--primary); color:white; padding:15px; font-weight:bold;">Admin PKTJ Support</div>
+    <div id="chatBox" class="cB"></div>
+    <div style="padding:10px; display:flex; gap:5px;"><input type="text" id="cI" style="flex:1; border-radius:10px;"><button onclick="sendC()" style="background:var(--primary); color:white; border:none; padding:8px 12px; border-radius:10px;">OK</button></div>
+</div>
+
+<script>
+    let cProd = null, cQty = 1, cRate = 0, currentRevProd = "", base64RevPhoto = "", currentOrderID = null;
+    let myID = localStorage.getItem('pktj_uid') || 'ID-' + Math.floor(Math.random()*9999);
+    localStorage.setItem('pktj_uid', myID);
+
+    function goTo(id) {
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+        if(id==='pageHistory') renderH();
+        window.scrollTo(0,0);
+    }
+
+    function renderK() {
+        const grid = document.getElementById('grid');
+        const items = JSON.parse(localStorage.getItem('pktj_items')) || [];
+        grid.innerHTML = items.length ? "" : "<p style='text-align:center; grid-column:1/-1; color:#999;'>Produk belum tersedia...</p>";
+        items.forEach((it, idx) => {
+            grid.innerHTML += `<div class="card"><img src="${it.imgs[0]}"><div style="padding:15px;"><h4>${it.name}</h4><div class="price">Rp ${parseInt(it.price).toLocaleString()}</div><button class="btn-action" onclick="viewD(${idx})">LIHAT DETAIL</button></div></div>`;
+        });
+    }
+
+    function viewD(idx) {
+        const items = JSON.parse(localStorage.getItem('pktj_items'));
+        cProd = items[idx]; cQty = 1;
+        document.getElementById('detailContent').innerHTML = `
+            <div style="background:#f9f9f9; border-radius:20px; overflow:hidden;"><img src="${cProd.imgs[0]}" style="width:100%;"></div>
+            <div>
+                <h1 style="color:var(--primary); font-weight:800;">${cProd.name}</h1>
+                <h2 style="color:var(--danger); margin:15px 0;">Rp ${parseInt(cProd.price).toLocaleString()}</h2>
+                <p style="color:#555; line-height:1.6; margin-bottom:25px;">${cProd.desc}</p>
+                <label>JUMLAH</label>
+                <div class="qty-ctrl"><button class="btn-q" onclick="chQ(-1)">-</button><b id="qV">1</b><button class="btn-q" onclick="chQ(1)">+</button></div>
+                <div style="margin-bottom:25px;">TOTAL: <b id="tV" style="font-size:22px; color:var(--primary);">Rp ${parseInt(cProd.price).toLocaleString()}</b></div>
+                <div style="display:flex; gap:10px;">
+                    <button class="btn-action" style="flex:2; background:var(--primary);" onclick="openO()">BELI SEKARANG</button>
+                    <button class="btn-action" style="flex:1; background:var(--accent); color:var(--primary);" onclick="askAdmin()">💬 TANYA</button>
+                </div>
+            </div>`;
+        renderComments(cProd.name);
+        goTo('pageDetail');
+    }
+
+    function chQ(n) { cQty += n; if(cQty < 1) cQty = 1; document.getElementById('qV').innerText = cQty; document.getElementById('tV').innerText = "Rp " + (cProd.price * cQty).toLocaleString(); }
+    
+    function askAdmin() {
+        if(!cProd) return;
+        const msg = `Halo Admin, saya bertanya tentang: *${cProd.name}*`;
+        let chats = JSON.parse(localStorage.getItem('pktj_chats')) || [];
+        chats.push({ from: 'user', uid: myID, text: msg, productAttach: cProd.imgs[0] });
+        localStorage.setItem('pktj_chats', JSON.stringify(chats));
+        toggleC();
+    }
+
+    function openO() { document.getElementById('summary').innerHTML = `<b>📦 Ringkasan:</b> ${cProd.name} (x${cQty})<br><span style="font-size:20px; color:var(--danger); font-weight:800;">Total: Rp ${(cProd.price * cQty).toLocaleString()}</span>`; goTo('pageOrder'); }
+    
+    function updatePay() { 
+        const p = document.getElementById('oPay').value, b = document.getElementById('payBox'); 
+        b.style.display = p ? 'block' : 'none'; 
+        b.innerHTML = p === 'qris' ? 'Scan QRIS PKTJ Official' : 'Transfer BNI: 065423578274'; 
+    }
+
+    function confirmOrder() {
+        const n = document.getElementById('oNama').value, a = document.getElementById('oAlamat').value, h = document.getElementById('oHP').value, p = document.getElementById('oPay').value;
+        if(!n || !a || !h || !p) return alert("Lengkapi data!");
+        let o = JSON.parse(localStorage.getItem('pktj_orders')) || [];
+        const oid = Date.now();
+        o.push({ id: oid, uid: myID, nama: n, product: `${cProd.name} (x${cQty})`, pNameRaw: cProd.name, status: 'SEDANG DIPROSES', date: new Date().toLocaleString() });
+        localStorage.setItem('pktj_orders', JSON.stringify(o));
+        alert("Pesanan Berhasil!"); goTo('pageHistory');
+    }
+
+    function renderH() {
+        const o = JSON.parse(localStorage.getItem('pktj_orders')) || [];
+        const revs = JSON.parse(localStorage.getItem('pktj_reviews')) || [];
+        const filtered = o.filter(x => x.uid === myID).reverse();
+        document.getElementById('hList').innerHTML = filtered.map(x => {
+            const sudahDiulas = revs.some(r => r.orderID === x.id);
+            return `
+            <div style="background:white; padding:25px; border-radius:20px; margin-bottom:15px; border-left:8px solid var(--primary); position:relative;">
+                <span onclick="deleteH(${x.id})" style="position:absolute; top:15px; right:15px; cursor:pointer; color:var(--danger); font-weight:bold; font-size:12px;">BATALKAN</span>
+                <b>${x.product}</b><br><small>Status: <span style="color:blue">${x.status}</span></small>
+                ${x.status === 'SUDAH SAMPAI RUMAH' ? (sudahDiulas ? `<div style="margin-top:15px; text-align:center; color:green; font-weight:bold;">SUDAH DIULAS ✅</div>` : `<button onclick="openR('${x.pNameRaw}', ${x.id})" style="margin-top:15px; width:100%; padding:12px; background:var(--accent); color:var(--primary); border:none; border-radius:12px; cursor:pointer; font-weight:bold;">BERI ULASAN BARANG ★</button>`) : ''}
+            </div>`;
+        }).join('') || "<p style='text-align:center; color:#999; margin-top:50px;'>Belum ada pesanan.</p>";
+    }
+
+    function deleteH(id) { if(confirm("Hapus riwayat/Batalkan?")) { let o = JSON.parse(localStorage.getItem('pktj_orders')); let u = o.filter(x=>x.id!==id); localStorage.setItem('pktj_orders', JSON.stringify(u)); renderH(); } }
+
+    function openR(p, id) { currentRevProd = p; currentOrderID = id; document.getElementById('revName').innerText = p; goTo('pageReview'); }
+    function setS(n) { cRate = n; const s = document.getElementById('starBox').children; for(let i=0; i<5; i++) s[i].className = (i<n) ? 'active' : ''; }
+    
+    function prevR(i) {
+        const r = new FileReader(); r.readAsDataURL(i.files[0]);
+        r.onload = (e) => { base64RevPhoto = e.target.result; document.getElementById('revImg').src = e.target.result; document.getElementById('revImg').style.display = "block"; document.getElementById('camIcon').style.display = "none"; };
+    }
+
+    function sendRev() {
+        const t = document.getElementById('revT').value;
+        if(!cRate || !t) return alert("Pilih rating & tulis teks!");
+        let revs = JSON.parse(localStorage.getItem('pktj_reviews')) || [];
+        revs.push({ orderID: currentOrderID, pName: currentRevProd, rate: cRate, text: t, photo: base64RevPhoto, user: myID });
+        localStorage.setItem('pktj_reviews', JSON.stringify(revs));
+        alert("Ulasan Terkirim!"); goTo('pageHistory');
+    }
+
+    function renderComments(pName) {
+        const revs = JSON.parse(localStorage.getItem('pktj_reviews')) || [];
+        const filtered = revs.filter(r => r.pName === pName);
+        const container = document.getElementById('commentContainer');
+        container.innerHTML = `<h3 style="margin-bottom:20px; font-weight:800; color:var(--primary);">Ulasan Pembeli (${filtered.length})</h3>`;
+        container.innerHTML += filtered.map(r => `<div class="comment-item"><div>${'★'.repeat(r.rate)}${'☆'.repeat(5-r.rate)}</div><p>${r.text}</p>${r.photo ? `<img src="${r.photo}" class="rev-img-small">` : ''}</div>`).join('') || "<p style='color:#999;'>Belum ada ulasan.</p>";
+    }
+
+    function toggleC() { document.getElementById('cWin').style.display = document.getElementById('cWin').style.display==='flex'?'none':'flex'; renderC(); }
+    function sendC() {
+        const t = document.getElementById('cI').value; if(!t) return;
+        let c = JSON.parse(localStorage.getItem('pktj_chats')) || [];
+        c.push({ from: 'user', uid: myID, text: t });
+        localStorage.setItem('pktj_chats', JSON.stringify(c));
+        document.getElementById('cI').value = ""; renderC();
+    }
+    function renderC() {
+        const c = JSON.parse(localStorage.getItem('pktj_chats')) || [];
+        document.getElementById('chatBox').innerHTML = c.filter(x=>x.uid === myID).map(x=>`<div class="${x.from==='user'?'m-u':'m-a'}">${x.productAttach ? `<img src="${x.productAttach}" style="width:100%; border-radius:10px; margin-bottom:5px;">` : ''}${x.text}</div>`).join('');
+        document.getElementById('chatBox').scrollTop = document.getElementById('chatBox').scrollHeight;
+    }
+
+    window.addEventListener('storage', () => { renderK(); renderH(); });
+    renderK();
+    setInterval(renderC, 3000);
+</script>
+</body>
+</html>
