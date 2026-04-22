@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>PKTJ Admin - Monitoring</title>
+    <style>
+        :root { --primary: #1d3557; --accent: #ffbe0b; --danger: #e63946; --success: #2ecc71; }
+        * { box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+        body { background: #f4f7f6; margin: 0; display: flex; height: 100vh; overflow: hidden; }
+        .sidebar { width: 280px; background: var(--primary); color: white; padding: 30px 20px; border-right: 6px solid var(--accent); }
+        .nav-item { padding: 15px; cursor: pointer; border-radius: 12px; margin-bottom: 10px; font-weight: bold; transition: 0.3s; display: flex; align-items: center; gap: 10px; }
+        .nav-item.active, .nav-item:hover { background: var(--accent); color: var(--primary); }
+        .main { flex: 1; padding: 40px; overflow-y: auto; }
+        .tab { display: none; background: white; padding: 35px; border-radius: 25px; box-shadow: 0 10px 30px rgba(0,0,0,0.05); }
+        .tab.active { display: block; }
+        input, textarea, select { width: 100%; padding: 14px; margin: 10px 0; border: 1px solid #ddd; border-radius: 12px; }
+        .btn-pub { background: var(--primary); color: white; border: none; padding: 18px; border-radius: 15px; cursor: pointer; font-weight: bold; width: 100%; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        td { padding: 15px; border-bottom: 1px solid #eee; }
+        .img-mini { width: 60px; height: 60px; object-fit: cover; border-radius: 10px; }
+        .contact-list { width: 30%; border-right: 1px solid #eee; overflow-y: auto; background: #fafafa; }
+        .chat-area { width: 70%; display: flex; flex-direction: column; }
+        .msg-flow { flex: 1; padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+        .b-admin { align-self: flex-end; background: var(--primary); color: white; padding: 10px; border-radius: 10px; }
+        .b-user { align-self: flex-start; background: #eee; padding: 10px; border-radius: 10px; }
+        .login-overlay { position: fixed; inset: 0; background: var(--primary); z-index: 10000; display: flex; justify-content: center; align-items: center; }
+    </style>
+</head>
+<body>
+
+<div id="loginSec" class="login-overlay">
+    <div style="background:white; padding:50px; border-radius:40px; text-align:center; width:400px;">
+        <img src="Logo_Politeknik_Keselamatan_Transportasi_Jalan.png" width="80">
+        <h2 style="color:var(--primary); margin:20px 0;">ADMIN PKTJ</h2>
+        <input type="text" id="admU" placeholder="Username">
+        <input type="password" id="admP" placeholder="Password">
+        <button onclick="doLogin()" class="btn-pub">LOGIN</button>
+    </div>
+</div>
+
+<div class="sidebar" id="side" style="display:none;">
+    <div style="text-align:center; margin-bottom:40px;"><img src="Logo_Politeknik_Keselamatan_Transportasi_Jalan.png" width="70"><h3>PKTJ ADMIN</h3></div>
+    <div class="nav-item active" onclick="showTab('add', this)">➕ PUBLISH PRODUK</div>
+    <div class="nav-item" onclick="showTab('inv', this)">📦 INVENTORY STOCK</div>
+    <div class="nav-item" onclick="showTab('mon', this)">📊 ORDER MONITORING</div>
+    <div class="nav-item" onclick="showTab('chat', this)">💬 COMMAND CHAT</div>
+    <div class="nav-item" style="color:var(--danger); margin-top:50px;" onclick="localStorage.removeItem('pktj_adm_logged'); location.reload();">🔒 LOGOUT</div>
+</div>
+
+<div class="main" id="main" style="display:none;">
+    <div id="add" class="tab active">
+        <h1>Publish New Product</h1>
+        <input type="text" id="pName" placeholder="Product Name">
+        <input type="number" id="pPrice" placeholder="Price (Rp)">
+        <textarea id="pDesc" placeholder="Description" rows="5"></textarea>
+        <input type="file" id="pFiles" multiple accept="image/*">
+        <button onclick="saveP()" class="btn-pub" id="btnP">PUBLISH</button>
+    </div>
+    <div id="inv" class="tab"><h1>Inventory</h1><table id="tbInv"></table></div>
+    <div id="mon" class="tab"><h1>Monitoring</h1><table id="tbMon"></table></div>
+    <div id="chat" class="tab">
+        <div style="display:flex; height:500px; border:1px solid #eee; border-radius:20px; overflow:hidden;">
+            <div id="conL" class="contact-list"></div>
+            <div class="chat-area"><div id="msgF" class="msg-flow"></div><div style="padding:15px; display:flex;"><input type="text" id="reply" style="flex:1;"><button onclick="sendR()">SEND</button></div></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let activeUID = null;
+    if(localStorage.getItem('pktj_adm_logged') === 'true') { document.getElementById('loginSec').style.display='none'; document.getElementById('side').style.display='block'; document.getElementById('main').style.display='block'; renderInv(); }
+
+    function doLogin() { if(document.getElementById('admU').value === 'DZAKWAN' && document.getElementById('admP').value === 'pktjtegalaja') { localStorage.setItem('pktj_adm_logged', 'true'); location.reload(); } else alert('Denied!'); }
+
+    function showTab(id, el) { document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active')); document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active')); document.getElementById(id).classList.add('active'); el.classList.add('active'); if(id==='inv') renderInv(); if(id==='mon') renderMon(); if(id==='chat') renderCon(); }
+
+    async function saveP() {
+        const n = document.getElementById('pName').value, p = document.getElementById('pPrice').value, d = document.getElementById('pDesc').value, f = document.getElementById('pFiles').files;
+        if(!n || f.length === 0) return alert("Fill data!");
+        let imgs = [];
+        for(let file of f) {
+            const b = await new Promise(res=>{ const r=new FileReader(); r.readAsDataURL(file); r.onload=()=>res(r.result); });
+            imgs.push(b);
+        }
+        let db = JSON.parse(localStorage.getItem('pktj_items')) || [];
+        db.push({ name: n, price: p, desc: d, imgs });
+        localStorage.setItem('pktj_items', JSON.stringify(db));
+        alert("✅ Success!"); location.reload();
+    }
+
+    function renderInv() {
+        const db = JSON.parse(localStorage.getItem('pktj_items')) || [];
+        document.getElementById('tbInv').innerHTML = db.map((x, i) => `<tr><td><img src="${x.imgs[0]}" class="img-mini"></td><td>${x.name}</td><td><button onclick="delP(${i})">Delete</button></td></tr>`).join('');
+    }
+
+    function delP(i) { let db = JSON.parse(localStorage.getItem('pktj_items')); db.splice(i, 1); localStorage.setItem('pktj_items', JSON.stringify(db)); renderInv(); }
+
+    function renderMon() {
+        const o = JSON.parse(localStorage.getItem('pktj_orders')) || [];
+        document.getElementById('tbMon').innerHTML = o.map((x, i) => `<tr><td>${x.nama}</td><td>${x.product}</td><td>${x.status}</td><td><button onclick="updO(${i})" style="color:green; font-weight:bold; cursor:pointer; background:none; border:none;">ARRIVED</button><button onclick="delO(${x.id})" style="margin-left:10px; color:red; cursor:pointer; background:none; border:none;">HAPUS</button></td></tr>`).join('');
+    }
+
+    function updO(i) {
+        let o = JSON.parse(localStorage.getItem('pktj_orders')) || [];
+        o[i].status = "SUDAH SAMPAI RUMAH";
+        localStorage.setItem('pktj_orders', JSON.stringify(o));
+        renderMon();
+    }
+    function delO(id) { if(confirm("Hapus pesanan?")) { let o = JSON.parse(localStorage.getItem('pktj_orders')); let u = o.filter(x=>x.id!==id); localStorage.setItem('pktj_orders', JSON.stringify(u)); renderMon(); } }
+
+    function renderCon() {
+        const c = JSON.parse(localStorage.getItem('pktj_chats')) || [];
+        const u = [...new Set(c.map(x=>x.uid))];
+        document.getElementById('conL').innerHTML = u.map(uid => `<div style="padding:15px; border-bottom:1px solid #eee; cursor:pointer;" onclick="selC('${uid}')">${uid}</div>`).join('');
+    }
+
+    function selC(uid) { activeUID = uid; renderA(); }
+    function renderA() {
+        if(!activeUID) return;
+        const c = JSON.parse(localStorage.getItem('pktj_chats')) || [];
+        document.getElementById('msgF').innerHTML = c.filter(x=>x.uid === activeUID).map(x=>`<div class="${x.from==='admin'?'b-admin':'b-user'}">${x.text}</div>`).join('');
+    }
+    function sendR() {
+        const t = document.getElementById('reply').value; if(!t || !activeUID) return;
+        let c = JSON.parse(localStorage.getItem('pktj_chats')) || [];
+        c.push({ from: 'admin', uid: activeUID, text: t });
+        localStorage.setItem('pktj_chats', JSON.stringify(c));
+        document.getElementById('reply').value = ""; renderA();
+    }
+    setInterval(() => { if(activeUID) renderA(); renderCon(); }, 3000);
+</script>
+</body>
+</html>
